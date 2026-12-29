@@ -19,6 +19,14 @@ public class GameLinkCardsServiceTests
     }
 
     [Fact]
+    public async Task Keeps_the_style_of_a_line_and_adds_its_plain_text()
+    {
+        Assert.Equal(
+            """{"kind":{},"title":"Duel","line":{"en":"Knights & Rooks welcome"},"lineHtml":"<p><b>K</b>nights &amp; Rooks</p><p>welcome</p>","date":{"at":"2026-12-29T20:00:00Z"},"counts":[{"icon":"rook","label":{"en":"Rooks"},"text":"1 / 2"}],"facts":[]}""",
+            await Service.HandleAsync(Message("Get", """{"path":"/duels/1"}""")));
+    }
+
+    [Fact]
     public async Task Refuses_a_page_without_card_an_empty_request_and_other_actions()
     {
         await Assert.ThrowsAsync<NotFoundException>(() => Service.HandleAsync(Message("Get", """{"path":"/search"}""")));
@@ -43,14 +51,23 @@ public class GameLinkCardsServiceTests
     private sealed class FixedProvider : IGameLinkCardProvider
     {
         public Task<GameLinkCard?> FindAsync(string path, BusMessage message, CancellationToken ct = default) =>
-            Task.FromResult(path == "/clubs/1"
-                ? new GameLinkCard
+            Task.FromResult(path switch
+            {
+                "/clubs/1" => new GameLinkCard
                 {
                     Kind = new Dictionary<string, string> { ["en"] = "Club", ["fr"] = "Cercle" },
                     Title = "Knights",
                     Suffix = "#0042",
                     Facts = [new Dictionary<string, string> { ["en"] = "12 members" }],
-                }
-                : null);
+                },
+                "/duels/1" => new GameLinkCard
+                {
+                    Title = "Duel",
+                    LineHtml = "<p><b>K</b>nights &amp; Rooks</p><p>welcome</p>",
+                    Date = new GameLinkCardDate(new DateTime(2026, 12, 29, 20, 0, 0, DateTimeKind.Utc)),
+                    Counts = [new GameLinkCardCount("rook", new Dictionary<string, string> { ["en"] = "Rooks" }, "1 / 2")],
+                },
+                _ => null,
+            });
     }
 }

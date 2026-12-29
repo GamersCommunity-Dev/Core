@@ -14,4 +14,6 @@ its pages once, on its server, and nothing outside its repository knows them.
   shows a neutral card, without the title.
 - `null` means that the page has no card of its own.
 - Names, titles and lines are plain text, never HTML nor Markdown: whoever shows the card escapes them.
+- `LineHtml` is the only exception: rich text already sanitized by `RichHtml`. `Line` is then filled for you.
+- `Date` is UTC and written by whoever shows the card, in the reader's own time. Do not write a date in a text.
 - `ImageUrl` is a PNG, JPEG, GIF, WebP or AVIF file. Discord does not list SVG among the formats it shows.
